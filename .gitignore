@@ -1,0 +1,11 @@
+node_modules
+dist
+# Render output, temporary browser profiles and decoded audio — rebuilt by the scripts
+out/
+*.log
+.DS_Store
+
+# Unreleased music stays off GitHub. Put levels-to-this.m4a here locally, then run
+# `node scripts/mix.mjs` to rebuild public/audio/mix.wav before rendering.
+public/assets/music/*.m4a
+public/audio/mix.wav

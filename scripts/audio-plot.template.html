@@ -1,0 +1,42 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Audio plot</title>
+<style>body{margin:0;background:#0f1411;color:#F1EBDD;font:13px Segoe UI,Arial,sans-serif}canvas{display:block}</style></head>
+<body><canvas id="c" width="1920" height="1080"></canvas>
+<script>
+const D = /*DATA*/null;
+const c = document.getElementById('c'), g = c.getContext('2d');
+const W = 1920, L = 70, R = 30, PW = W - L - R, T = 90;
+const x = (t) => L + PW * t / 90;
+g.fillStyle = '#0f1411'; g.fillRect(0, 0, W, 1080);
+g.fillStyle = '#F1EBDD'; g.font = 'bold 22px Segoe UI'; g.fillText('PHANTOM ARTZ intro — final mix', L, 36);
+g.font = '14px Segoe UI'; g.fillStyle = '#D9926C';
+g.fillText(`Integrated ${D.report.lufs} LUFS   ·   true peak ${D.report.tp} dBTP   ·   sample peak ${D.report.sp} dBFS   ·   ${D.cues.length} SFX cues`, L, 60);
+// panels
+const panels = [{y: T, h: 330, name: 'Waveform (mid) + SFX cues'}, {y: T + 360, h: 230, name: 'RMS dB (100 ms): mix (cream), music (green), sfx (copper)'}, {y: T + 620, h: 140, name: 'Music duck gain (dB)'}, {y: T + 790, h: 170, name: 'Short-term loudness (LUFS, 3 s)'}];
+for (const p of panels) { g.fillStyle = '#151d18'; g.fillRect(L, p.y, PW, p.h); g.fillStyle = '#9fae9f'; g.fillText(p.name, L + 6, p.y + 16); }
+// scene boundaries + time grid
+g.strokeStyle = 'rgba(241,235,221,0.08)'; for (let s = 0; s <= 90; s += 5) { g.beginPath(); g.moveTo(x(s), T); g.lineTo(x(s), T + 960); g.stroke(); g.fillStyle = '#7d8a7f'; g.fillText(s + 's', x(s) - 8, T + 980); }
+g.strokeStyle = 'rgba(217,146,108,0.6)'; g.setLineDash([4, 4]); for (const [k, t] of D.scenes) { g.beginPath(); g.moveTo(x(t), T); g.lineTo(x(t), T + 960); g.stroke(); g.fillStyle = '#D9926C'; g.fillText(k.toUpperCase(), x(t) + 4, T + 330 - 6); } g.setLineDash([]);
+// waveform
+const P0 = panels[0], mid = P0.y + P0.h / 2, amp = P0.h / 2 - 8;
+g.fillStyle = '#F1EBDD'; for (let i = 0; i < D.cols; i++) { const xx = L + PW * i / D.cols; g.fillRect(xx, mid - D.wmax[i] * amp, Math.max(1, PW / D.cols), (D.wmax[i] - D.wmin[i]) * amp + 0.5); }
+// -1 dBFS lines
+g.strokeStyle = 'rgba(255,80,60,0.6)'; for (const s of [1, -1]) { const yy = mid - s * Math.pow(10, -1 / 20) * amp; g.beginPath(); g.moveTo(L, yy); g.lineTo(L + PW, yy); g.stroke(); }
+// cues
+const col = {tick: '#9fae9f', paper: '#c9b48a', chime: '#8fc1d6', pop: '#e6c46a', woosh: '#B66A45', riser: '#e08a5a', impact: '#ff5a3c', stamp: '#ffffff'};
+for (const q of D.cues) { g.strokeStyle = col[q.imp]; g.globalAlpha = 0.75; g.beginPath(); const hh = q.imp === 'tick' ? 10 : q.imp === 'impact' || q.imp === 'stamp' || q.imp === 'riser' ? 40 : 22; g.moveTo(x(q.t), P0.y + P0.h); g.lineTo(x(q.t), P0.y + P0.h - hh); g.stroke(); } g.globalAlpha = 1;
+let lx = L + 520; for (const [k, v] of Object.entries(col)) { g.fillStyle = v; g.fillRect(lx, P0.y + 6, 10, 10); g.fillStyle = '#c8cfc8'; g.fillText(k, lx + 14, P0.y + 16); lx += 80; }
+// RMS curves
+const P1 = panels[1], yDb = (d, lo, hi, p) => p.y + p.h - p.h * (Math.max(lo, Math.min(hi, d)) - lo) / (hi - lo);
+const curve = (arr, rate, color, lo, hi, p) => { g.strokeStyle = color; g.beginPath(); arr.forEach((v, i) => { const xx = x(i / rate), yy = yDb(v, lo, hi, p); i ? g.lineTo(xx, yy) : g.moveTo(xx, yy); }); g.stroke(); };
+for (const d of [-60, -40, -20, 0]) { g.fillStyle = '#7d8a7f'; g.fillText(d, 30, yDb(d, -60, 0, P1) + 4); }
+curve(D.musicCurve, D.envRate, 'rgba(110,170,120,0.9)', -60, 0, P1); curve(D.sfxCurve, D.envRate, 'rgba(182,106,69,0.9)', -60, 0, P1); curve(D.rmsCurve, D.envRate, 'rgba(241,235,221,0.9)', -60, 0, P1);
+// duck
+const P2 = panels[2]; for (const d of [-10, -5, 0]) { g.fillStyle = '#7d8a7f'; g.fillText(d, 36, yDb(d, -10, 0, P2) + 4); }
+g.fillStyle = 'rgba(182,106,69,0.5)'; g.beginPath(); g.moveTo(x(0), yDb(0, -10, 0, P2)); D.duckCurve.forEach((v, i) => g.lineTo(x(i / D.duckRate), yDb(v, -10, 0, P2))); g.lineTo(x(90), yDb(0, -10, 0, P2)); g.fill();
+curve(D.duckCurve, D.duckRate, '#D9926C', -10, 0, P2);
+// short-term loudness
+const P3 = panels[3]; for (const d of [-30, -20, -14, -10]) { g.fillStyle = '#7d8a7f'; g.fillText(d, 30, yDb(d, -30, -6, P3) + 4); g.strokeStyle = 'rgba(241,235,221,0.08)'; g.beginPath(); g.moveTo(L, yDb(d, -30, -6, P3)); g.lineTo(L + PW, yDb(d, -30, -6, P3)); g.stroke(); }
+g.strokeStyle = '#F1EBDD'; g.beginPath(); D.st.forEach(([t, v], i) => { const xx = x(t), yy = yDb(v, -30, -6, P3); i ? g.lineTo(xx, yy) : g.moveTo(xx, yy); }); g.stroke();
+g.strokeStyle = 'rgba(217,146,108,0.8)'; g.setLineDash([6, 4]); g.beginPath(); g.moveTo(L, yDb(D.report.lufs, -30, -6, P3)); g.lineTo(L + PW, yDb(D.report.lufs, -30, -6, P3)); g.stroke(); g.setLineDash([]);
+</script></body></html>

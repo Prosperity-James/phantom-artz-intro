@@ -1,0 +1,33 @@
+{
+  "name": "intro-video",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PHANTOM ARTZ 90-second motion-graphics intro (Remotion)",
+  "type": "module",
+  "scripts": {
+    "analyze": "node scripts/analyze-music.mjs --start 17.42",
+    "crop": "node scripts/crop-screens.mjs",
+    "sfx": "node scripts/gen-sfx.mjs",
+    "mix": "node scripts/mix.mjs",
+    "stills": "node scripts/stills.mjs",
+    "studio": "remotion studio src/index.ts --browser-executable=\"C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe\"",
+    "render": "node scripts/render.mjs",
+    "verify": "node scripts/verify.mjs"
+  },
+  "license": "ISC",
+  "dependencies": {
+    "@fontsource/instrument-serif": "^5.3.0",
+    "@fontsource/jetbrains-mono": "^5.3.0",
+    "@fontsource/manrope": "^5.3.0",
+    "@fontsource/syne": "^5.3.0",
+    "@remotion/bundler": "^4.0.548",
+    "@remotion/cli": "^4.0.548",
+    "@remotion/renderer": "^4.0.548",
+    "@types/react": "^19.3.3",
+    "mp4-muxer": "^5.2.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.548",
+    "typescript": "^7.0.2"
+  }
+}
