@@ -161,7 +161,7 @@ export const Scene07Finale: React.FC = () => {
                 })}
               </div>
               <div style={{marginTop: 34, fontFamily: FONT.serif, fontStyle: 'italic', fontSize: 42, color: COL.forest, opacity: ramp(f, K.endText + 52, K.endText + 70), transform: `translateY(${(1 - ramp(f, K.endText + 52, K.endText + 72, 0, 1, E.outExpo)) * 14}px)`}}>
-                Instagram: <span style={{color: COL.earth}}>@phantom_artz1</span>
+                Instagram: <span style={{color: COL.earth}}>@phantom__artz1</span>
               </div>
             </div>
           </AbsoluteFill>
